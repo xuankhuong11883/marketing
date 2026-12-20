@@ -1,0 +1,19 @@
+import type { Metadata } from 'next'
+import Shell from '@/components/Shell'
+import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'Marketing Hub',
+  description: 'Quản lý và đăng bài đa nền tảng cho nhiều thương hiệu',
+  robots: { index: false, follow: false },
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="vi">
+      <body>
+        <Shell>{children}</Shell>
+      </body>
+    </html>
+  )
+}

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    ports:
+      # 5435: Nocovy dùng 5432, Phát Thu dùng 5434
+      - "127.0.0.1:5435:5432"
+    environment:
+      POSTGRES_DB: marketing_db
+      POSTGRES_USER: marketing_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env ở gốc dự án}
+    volumes:
+      - marketing_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketing_user -d marketing_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  marketing_pgdata:
