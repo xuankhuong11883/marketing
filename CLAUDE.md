@@ -4,6 +4,7 @@ Marketing Hub: đăng bài đa nền tảng cho nhiều thương hiệu.
 
 - Phần mạng xã hội chép từ module `/admin/mang-xa-hoi` của Nocovy (`d:\duan\nocovy\backend\src\services\social\`), rồi thêm chiều **thương hiệu**.
 - Nocovy vẫn giữ module của nó. **Không sửa gì bên Nocovy** khi làm việc ở đây.
+- Mục tiêu (chủ dự án chốt 2026-12-20): quản lý tập trung nhiều thương hiệu (Nocovy, Phát Thu…) rồi tự đăng lên mọi nền tảng; sản phẩm lấy từ **cả hai nguồn**: đồng bộ từ website và nhập tay.
 
 ## Chạy
 
@@ -11,6 +12,7 @@ Marketing Hub: đăng bài đa nền tảng cho nhiều thương hiệu.
 - Kiểm kiểu: `cd backend; npx tsc --noEmit` và `cd frontend; npx tsc --noEmit`.
 - Build frontend: `cd frontend; npx next build`.
 - Chưa có test runner.
+- Dừng tiến trình node theo **PID / tác vụ đã khởi động**, KHÔNG lọc theo mẫu `ts-node src/index.ts`: mẫu đó trùng cả backend Nocovy đang chạy song song.
 
 ## Quy ước
 
