@@ -5,6 +5,8 @@
  *   · mỗi giờ    — làm mới token Zalo / TikTok / X / Threads / LinkedIn
  *   · 15 phút    — kéo bình luận YouTube / Threads (không có webhook); FB/IG/Zalo làm lưới an toàn
  *   · 6 giờ      — đồng bộ sản phẩm + bài viết từ website các thương hiệu
+ *   · mỗi phút   — đẩy bài viết website hẹn giờ (services/web/publish.ts)
+ *   · thứ Hai    — quét + chấm 5 trụ SEO mọi website (services/seo/scan.ts)
  *
  * Mọi lượt đều chạy chung cho MỌI thương hiệu: khoảng cách giữa hai lần đăng là
  * của toàn hệ thống (hai thương hiệu bấm đăng cùng lúc vẫn lên cách nhau).
@@ -18,6 +20,8 @@ import type { SocialAccountRow } from '../services/social/accounts'
 import { errorText } from '../services/social/http'
 import { isKillSwitchOn } from '../services/settings'
 import { syncAllBrands } from '../services/catalogSync'
+import { markInterruptedScans, scanAllSites } from '../services/seo/scan'
+import { releaseStuckWebPosts, runDueWebPosts } from '../services/web/publish'
 
 let dueRunning = false
 export async function runDuePosts(): Promise<void> {
@@ -122,5 +126,11 @@ export function startScheduler(): void {
   cron.schedule('17 * * * *', () => { void refreshSocialTokens() }, CRON_OPTS)
   cron.schedule('*/15 * * * *', () => { void pollComments() }, CRON_OPTS)
   cron.schedule('5 */6 * * *', () => { void syncAllBrands() }, { ...CRON_OPTS, timezone: 'Asia/Ho_Chi_Minh' })
-  console.log('[Cron] Hàng đợi đăng bài (30 giây), bài hẹn giờ (mỗi phút), làm mới token (mỗi giờ), kéo bình luận (15 phút), đồng bộ sản phẩm (6 giờ).')
+  // Bài viết website hẹn giờ: Hub giữ lịch, tới giờ mới đẩy lên site (services/web/publish.ts)
+  cron.schedule('* * * * *', () => { void runDueWebPosts() }, CRON_OPTS)
+  cron.schedule('*/10 * * * *', () => { void releaseStuckWebPosts() }, CRON_OPTS)
+  // Thứ Hai 03:10 — quét + chấm lại mọi website (chỉ đọc, lần lượt từng site)
+  cron.schedule('10 3 * * 1', () => { void scanAllSites() }, { ...CRON_OPTS, timezone: 'Asia/Ho_Chi_Minh' })
+  void markInterruptedScans()
+  console.log('[Cron] Hàng đợi đăng bài (30 giây), bài hẹn giờ mạng xã hội + website (mỗi phút), làm mới token (mỗi giờ), kéo bình luận (15 phút), đồng bộ sản phẩm (6 giờ), quét website SEO (thứ Hai 03:10).')
 }

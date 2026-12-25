@@ -169,6 +169,15 @@ router.get('/posts', editor, async (req, res) => {
   const params: unknown[] = []
   const brandId = optBrandId(req.query.brand_id)
   if (brandId) { params.push(brandId); where.push(`p.brand_id = $${params.length}`) }
+  const q = String(req.query.q ?? '').trim().slice(0, 100)
+  if (q) {
+    params.push(`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
+    where.push(`(p.title ILIKE $${params.length} OR p.content ILIKE $${params.length})`)
+  }
+  // Số bài theo trạng thái (dòng "Tất cả (n) | Nháp (n) | …" kiểu WordPress): lọc theo
+  // thương hiệu + từ khoá nhưng KHÔNG theo trạng thái đang chọn.
+  const countWhere = where.length ? `WHERE ${where.join(' AND ')}` : ''
+  const countParams = [...params]
   const status = String(req.query.status ?? '')
   if (['draft', 'scheduled', 'publishing', 'published', 'partial', 'failed'].includes(status)) {
     params.push(status); where.push(`p.status = $${params.length}`)
@@ -192,7 +201,11 @@ router.get('/posts', editor, async (req, res) => {
     ),
     pool.query<{ total: number }>(`SELECT COUNT(*)::int AS total FROM social_posts p ${whereSql}`, params),
   ])
-  res.json({ success: true, data: rows, total, page, limit })
+  const { rows: countRows } = await pool.query<{ status: string; n: number }>(
+    `SELECT p.status, COUNT(*)::int AS n FROM social_posts p ${countWhere} GROUP BY 1`, countParams,
+  )
+  const counts = Object.fromEntries(countRows.map((r) => [r.status, r.n]))
+  res.json({ success: true, data: rows, total, page, limit, counts })
 })
 
 async function loadPost(id: number) {
@@ -423,8 +436,8 @@ router.post('/messages/:id/delete', staff, async (req, res) => {
 // ── Cài đặt (App ID / secret, hàng đợi, Telegram, Kill Switch) ──────────────
 
 // SOCIAL_AFFILIATE_DISCLOSURE là JSON — sửa qua /disclosure, không qua ô nhập thô
-const EXTRA_KEYS = ['SOCIAL_KILL_SWITCH', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'] as const
-const EXTRA_SECRETS = new Set(['TELEGRAM_BOT_TOKEN'])
+const EXTRA_KEYS = ['SOCIAL_KILL_SWITCH', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'CRUX_API_KEY'] as const
+const EXTRA_SECRETS = new Set(['TELEGRAM_BOT_TOKEN', 'CRUX_API_KEY'])
 const ALL_KEYS: string[] = [...SOCIAL_CONFIG_KEYS, ...EXTRA_KEYS]
 const isSecret = (k: string) => SOCIAL_SECRET_KEYS.has(k) || EXTRA_SECRETS.has(k)
 

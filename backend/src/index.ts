@@ -8,12 +8,15 @@ import pool from './services/db'
 import { runMigrations } from './services/migrate'
 import { ensureFirstAdmin } from './services/auth'
 import { UPLOADS_DIR } from './services/uploads'
-import { requireAuth } from './middleware/auth'
+import { requireAuth, requireRole } from './middleware/auth'
 import { HttpError } from './routes/util'
 import authRoutes from './routes/auth'
 import catalogRoutes from './routes/catalog'
 import socialRoutes from './routes/social'
 import socialPublicRoutes from './routes/socialPublic'
+import userRoutes from './routes/users'
+import seoRoutes from './routes/seo'
+import webRoutes from './routes/web'
 import { startScheduler } from './jobs/scheduler'
 
 const PORT = Number(process.env.PORT) || 5100
@@ -55,6 +58,9 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/social', socialPublicRoutes)
+app.use('/api/admin/users', requireAuth, requireRole('admin'), userRoutes)
+app.use('/api/admin/seo', requireAuth, seoRoutes)
+app.use('/api/admin/web', requireAuth, webRoutes)
 app.use('/api/admin', requireAuth, catalogRoutes)
 app.use('/api/admin/social', requireAuth, socialRoutes)
 

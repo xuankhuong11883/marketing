@@ -29,13 +29,16 @@ export function useApp(): Ctx {
   return c
 }
 
-const NAV = [
+const NAV: Array<{ href: string; label: string; icon: string; adminOnly?: boolean }> = [
   { href: '/', label: 'Tổng quan', icon: '◧' },
-  { href: '/bai-dang', label: 'Bài đăng', icon: '✎' },
+  { href: '/bai-dang', label: 'Mạng xã hội', icon: '✎' },
+  { href: '/bai-viet', label: 'Bài viết website', icon: '✍' },
   { href: '/hop-thu', label: 'Hộp thư', icon: '✉' },
   { href: '/ket-noi', label: 'Kết nối tài khoản', icon: '⇄' },
+  { href: '/seo', label: 'Websites SEO', icon: '◎' },
   { href: '/san-pham', label: 'Sản phẩm', icon: '▦' },
   { href: '/thuong-hieu', label: 'Thương hiệu', icon: '★' },
+  { href: '/nguoi-dung', label: 'Người dùng', icon: '☺', adminOnly: true },
   { href: '/cai-dat', label: 'Cài đặt', icon: '⚙' },
 ]
 
@@ -117,7 +120,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </select>
           </div>
           <nav className="flex-1 p-2">
-            {NAV.map((n) => {
+            {NAV.filter((n) => !n.adminOnly || user!.role === 'admin').map((n) => {
               const active = n.href === '/' ? pathname === '/' : pathname.startsWith(n.href)
               return (
                 <Link key={n.href} href={n.href}

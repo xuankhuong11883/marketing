@@ -24,7 +24,10 @@ export default function EditPostPage() {
   const brand = brands.find((b) => b.id === brandId)
   return (
     <div className="max-w-7xl">
-      <PageTitle title={`Bài #${id}${brand ? ` — ${brand.name}` : ''}`} actions={<Link href="/bai-dang" className="btn">← Danh sách</Link>} />
+      <PageTitle title={`Sửa bài${brand ? ` — ${brand.name}` : ''}`} actions={<>
+        <Link href="/bai-dang" className="btn">← Tất cả bài đăng</Link>
+        <Link href="/bai-dang/moi" className="btn">Soạn bài mới</Link>
+      </>} />
       {error && <Notice kind="error">{error}</Notice>}
       {brandId && <PostEditor postId={id} brandId={brandId} />}
     </div>

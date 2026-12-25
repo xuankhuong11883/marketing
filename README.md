@@ -9,7 +9,8 @@ Quản lý tập trung và tự đăng bài lên mọi nền tảng cho **nhiề
 
 Mở terminal ở thư mục này và gõ **`xuankhuong`**. Lệnh tự làm các việc sau:
 
-- dựng PostgreSQL (Docker, cổng 5435);
+- dùng **Node 26** (ghim ở `.nvmrc`; `xuankhuong.local.ps1` tự tải bản zip về `%LOCALAPPDATA%\Programs` nếu thiếu, và chỉ dự án này dùng nó, Node mặc định của máy giữ nguyên);
+- dựng **PostgreSQL 19** (Docker, cổng 5435);
 - chép `.env.example` → `.env`;
 - cài gói;
 - chạy backend (http://localhost:5100) và frontend (http://localhost:3100).

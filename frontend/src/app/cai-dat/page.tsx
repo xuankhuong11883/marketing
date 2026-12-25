@@ -33,6 +33,8 @@ const GROUPS: Array<{ title: string; help: string; keys: Array<[string, string]>
       ['SOCIAL_ACTIVE_HOURS_START', 'Chỉ đăng từ (HH:MM)'], ['SOCIAL_ACTIVE_HOURS_END', 'Đến (HH:MM)']] },
   { title: 'Báo Telegram', help: 'Báo khi có bài cần đăng tay, bình luận cần chú ý. Tạo bot qua @BotFather.',
     keys: [['TELEGRAM_BOT_TOKEN', 'Bot token'], ['TELEGRAM_CHAT_ID', 'Chat ID']] },
+  { title: 'Websites SEO — Core Web Vitals', help: 'Khoá Chrome UX Report API (miễn phí): console.cloud.google.com → bật "Chrome UX Report API" → Credentials → API key. Có khoá thì mỗi lượt quét đo thêm tốc độ thật của người dùng (LCP, INP, CLS).',
+    keys: [['CRUX_API_KEY', 'CrUX API key']] },
 ]
 
 export default function SettingsPage() {
